@@ -7,6 +7,9 @@
       <label for="codigo">Código (máximo 15 caracteres)</label><input id="codigo" maxlength="15" formControlName="codigo">
       @if (erroresCampos['codigo']) { <small class="error">{{ erroresCampos['codigo'] }}</small> }
       @else if (formulario.controls.codigo.touched && formulario.controls.codigo.hasError('required')) { <small class="error">El código es obligatorio.</small> }
+      <label for="nombre">Nombre</label><input id="nombre" maxlength="100" formControlName="nombre">
+      @if (erroresCampos['nombre']) { <small class="error">{{ erroresCampos['nombre'] }}</small> }
+      @else if (formulario.controls.nombre.touched && formulario.controls.nombre.hasError('required')) { <small class="error">El nombre es obligatorio.</small> }
       <label for="sistema">Sistema</label><select id="sistema" formControlName="sistema">
         @for (sistema of sistemas; track sistema) { <option [value]="sistema">{{ sistema }}</option> }
       </select>

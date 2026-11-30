@@ -23,8 +23,9 @@ No existen POST, PUT ni DELETE para marcas.
 
 ## Validación y errores
 
-`RepuestoRequest` aplica validaciones Bean Validation: código requerido y máximo 15 caracteres; sistema en la lista permitida; precio mayor que cero; stock no negativo; marca obligatoria. `GlobalExceptionHandler` uniformiza errores de validación y negocio. `CorsConfig` permite que Angular local acceda al API.
+`RepuestoRequest` aplica validaciones Bean Validation: código requerido hasta 15 caracteres y nombre requerido hasta 100; sistema en la lista permitida; precio mayor que cero; stock no negativo; marca obligatoria. `GlobalExceptionHandler` uniformiza errores de validación y negocio. `CorsConfig` permite que Angular local acceda al API.
 
 ## Base de datos
 
-La migración Flyway V1 está deliberadamente vacía para que el estudiante escriba el DDL. Debe crear `MARCAS` y `REPUESTOS`, restricciones de unicidad y checks de precio/stock/activo, y una FK desde `REPUESTOS.MARCA_ID`. Después Hibernate valida el esquema con `ddl-auto: validate`.
+La migración Flyway V1 está deliberadamente vacía para que el estudiante escriba el DDL indicado en `src/main/resources/db/migration/V1__catalogo.sql`. `MARCAS` y `REPUESTOS`, restricciones de unicidad y checks de precio/stock/activo, y una FK desde `REPUESTOS.MARCA_ID`. Después Hibernate valida el esquema con `ddl-auto: validate`.
+

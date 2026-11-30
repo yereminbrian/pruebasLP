@@ -17,6 +17,8 @@ public class Repuesto {
     private Long id;
     @Column(nullable = false, length = 15, unique = true)
     private String codigo;
+    @Column(nullable = false, length = 100)
+    private String nombre;
     @Column(nullable = false, length = 20)
     private String sistema;
     @Column(nullable = false, precision = 10, scale = 2)

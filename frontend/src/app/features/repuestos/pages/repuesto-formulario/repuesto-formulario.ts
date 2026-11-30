@@ -11,11 +11,12 @@ import { RepuestoService } from '../../../../core/service/repuesto.service';
 /** Formulario reactivo reutilizado para registrar y editar repuestos. */
 @Component({ selector: 'app-repuesto-formulario', imports: [ReactiveFormsModule, RouterLink], templateUrl: './repuesto-formulario.html', styleUrl: './repuesto-formulario.css' })
 export class RepuestoFormulario implements OnInit {
-  readonly sistemas: SistemaRepuesto[] = ['MOTOR', 'FRENOS', 'ELECTRICO', 'SUSPENCION'];
+  readonly sistemas: SistemaRepuesto[] = ['MOTOR', 'FRENOS', 'ELECTRICO', 'SUSPENSION'];
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   readonly formulario = this.fb.group({
     codigo: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(15)]),
+    nombre: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(100)]),
     sistema: this.fb.nonNullable.control<SistemaRepuesto>('MOTOR', [Validators.required]),
     precio: this.fb.nonNullable.control(0, [Validators.required, Validators.min(0.01)]),
     stock: this.fb.nonNullable.control(0, [Validators.required, Validators.min(0), Validators.pattern(/^[0-9]+$/)]),
@@ -44,7 +45,7 @@ export class RepuestoFormulario implements OnInit {
   private cargarRepuesto(id: number): void {
     this.cargando = true;
     this.repuestoService.obtenerPorId(id).subscribe({
-      next: r => { this.formulario.patchValue({ codigo:r.codigo, sistema:r.sistema, precio:r.precio, stock:r.stock, marcaId:r.marcaId }); this.cargando = false; this.cdr.markForCheck(); },
+      next: r => { this.formulario.patchValue({ codigo:r.codigo, nombre:r.nombre, sistema:r.sistema, precio:r.precio, stock:r.stock, marcaId:r.marcaId }); this.cargando = false; this.cdr.markForCheck(); },
       error: () => { this.mensajeError = 'No se pudo cargar el repuesto.'; this.cargando = false; this.cdr.markForCheck(); },
     });
   }

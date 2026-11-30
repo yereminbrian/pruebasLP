@@ -14,9 +14,9 @@
   @if (mensajeError) { <p class="error">{{ mensajeError }}</p> }
   @if (cargando) { <p>Cargando repuestos...</p> }
   @else if (repuestos.length === 0) { <p>No hay repuestos para mostrar.</p> }
-  @else { <div class="tabla"><table><thead><tr><th>Código</th><th>Sistema</th><th>Marca</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+  @else { <div class="tabla"><table><thead><tr><th>Código</th><th>Nombre</th><th>Sistema</th><th>Marca</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
     <tbody>@for (r of repuestos; track r.id) { <tr [class.stock-bajo]="r.stock <= minimoStock">
-      <td>{{ r.codigo }}</td><td>{{ r.sistema }}</td><td>{{ r.marcaNombre }}</td><td>{{ r.precio | number:'1.2-2' }}</td><td>{{ r.stock }}</td>
+      <td>{{ r.codigo }}</td><td>{{ r.nombre }}</td><td>{{ r.sistema }}</td><td>{{ r.marcaNombre }}</td><td>{{ r.precio | number:'1.2-2' }}</td><td>{{ r.stock }}</td>
       <td class="acciones"><a [routerLink]="['/repuestos', r.id, 'editar']">Editar</a><button type="button" class="peligro" (click)="eliminar(r)">Dar de baja</button></td>
     </tr> }</tbody></table></div> }
 </main>

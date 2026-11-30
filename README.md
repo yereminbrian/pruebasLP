@@ -4,9 +4,11 @@ Proyecto de práctica con Spring Boot, Java 21, Oracle/Flyway y Angular. **Marca
 
 ## Reglas
 
-- Marca: `id`, `nombre` único y `activo`. La API solo expone consultas GET.
-- Repuesto: `id`, `marca_id`, `codigo` único de hasta 15 caracteres, `sistema`, `precio`, `stock`, `activo`.
-- `sistema`: `MOTOR`, `FRENOS`, `ELECTRICO` o `SUSPENCION`.
+- Marca: `id`, 
+ombre` único y `activo`. La API solo expone consultas GET.
+- Repuesto: `id`, `marca_id`, `codigo` único de hasta 15 caracteres, 
+ombre` de hasta 100 caracteres, `sistema`, `precio`, `stock`, `activo`.
+- `sistema`: `MOTOR`, `FRENOS`, `ELECTRICO` o `SUSPENSION`.
 - Precio `> 0`; stock entero `>= 0`; el mínimo de consulta va de 1 a 100.
 - Para registrar o editar se exige una marca activa. Solo se da de baja un repuesto con stock 0 (DELETE lógico).
 - `V1__crear_marcas_y_repuestos.sql` queda vacío intencionalmente. Llénalo con el DDL y datos de marcas activas antes de iniciar: con Hibernate en `validate`, la aplicación necesita que las tablas ya existan.
@@ -49,6 +51,7 @@ Ejemplo de request POST/PUT:
 {
   "marcaId": 1,
   "codigo": "BOS-MOT-001",
+  "nombre": "Pastillas de freno",
   "sistema": "MOTOR",
   "precio": 19.50,
   "stock": 8
@@ -56,3 +59,5 @@ Ejemplo de request POST/PUT:
 ```
 
 Lee `backend/GUIA_METODOS.md` y `frontend/GUIA_METODOS.md` para comprender cada capa.
+
+
