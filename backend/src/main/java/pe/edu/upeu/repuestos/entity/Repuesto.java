@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 
-/** Entidad de inventario; muchos repuestos pueden pertenecer a una marca. */
+/** Entidad de inventario; cada código identifica un repuesto único. */
 @Entity
 @Table(name = "repuestos")
 @Getter
@@ -15,12 +15,10 @@ import java.math.BigDecimal;
 public class Repuesto {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable = false, length = 20, unique = true)
+    @Column(nullable = false, length = 15, unique = true)
     private String codigo;
-    @Column(nullable = false, length = 120)
-    private String nombre;
-    @Column(length = 250)
-    private String descripcion;
+    @Column(nullable = false, length = 20)
+    private String sistema;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
     @Column(nullable = false)

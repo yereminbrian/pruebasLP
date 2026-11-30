@@ -11,8 +11,8 @@ import pe.edu.upeu.repuestos.entity.Repuesto;
 public class RepuestoMapper {
     /** Responde con campos simples y datos de marca sin exponer proxies JPA. */
     public RepuestoResponse toResponse(Repuesto r) {
-        return new RepuestoResponse(r.getId(), r.getCodigo(), r.getNombre(), r.getDescripcion(),
-                r.getPrecio(), r.getStock(), r.isActivo(), r.getMarca().getId(), r.getMarca().getNombre());
+        return new RepuestoResponse(r.getId(), r.getMarca().getId(), r.getMarca().getNombre(), r.getCodigo(), r.getSistema(),
+                r.getPrecio(), r.getStock(), r.isActivo());
     }
     /** Crea una entidad activa y conecta la marca ya validada. */
     public Repuesto toEntity(RepuestoRequest request, Marca marca) {
@@ -29,9 +29,8 @@ public class RepuestoMapper {
     }
     /** Reutiliza asignaciones comunes entre alta y edición. */
     private void copyFields(RepuestoRequest request, Repuesto r) {
-        r.setCodigo(request.codigo().trim());
-        r.setNombre(request.nombre().trim());
-        r.setDescripcion(request.descripcion());
+        r.setCodigo(request.codigo().trim().toUpperCase());
+        r.setSistema(request.sistema());
         r.setPrecio(request.precio());
         r.setStock(request.stock());
     }

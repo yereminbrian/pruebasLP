@@ -6,10 +6,9 @@ import java.math.BigDecimal;
 /** JSON recibido para registrar o actualizar un repuesto. */
 public record RepuestoRequest(
         @NotBlank(message = "El código es obligatorio")
-        @Size(max = 20, message = "El código no debe superar 20 caracteres") String codigo,
-        @NotBlank(message = "El nombre es obligatorio")
-        @Size(min = 3, max = 120, message = "El nombre debe tener de 3 a 120 caracteres") String nombre,
-        @Size(max = 250, message = "La descripción no debe superar 250 caracteres") String descripcion,
+        @Size(max = 15, message = "El código no debe superar 15 caracteres") String codigo,
+        @NotBlank(message = "El sistema es obligatorio")
+        @Pattern(regexp = "^(MOTOR|FRENOS|ELECTRICO|SUSPENCION)$", message = "El sistema debe ser MOTOR, FRENOS, ELECTRICO o SUSPENCION") String sistema,
         @NotNull(message = "El precio es obligatorio")
         @DecimalMin(value = "0.0", inclusive = false, message = "El precio debe ser mayor que cero") BigDecimal precio,
         @NotNull(message = "El stock es obligatorio")

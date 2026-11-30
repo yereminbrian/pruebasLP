@@ -1,23 +1,20 @@
-# Frontend: recorrido y métodos
+# Guía de métodos del frontend
 
-## Recorrido
+## Marcas
 
-`app.routes.ts` monta MainLayout y carga las rutas de repuestos bajo demanda. `repuestos.routes.ts` relaciona listado, alta y edición. `app.config.ts` registra Router y HttpClient. `environment.ts` contiene la URL del backend.
+La ruta `/marcas` carga `MarcaLista`. `ngOnInit` invoca `cargar`, que consulta el endpoint GET y presenta los estados de carga/error. No hay controles ni métodos para crear, editar o eliminar marcas.
 
-## Servicios
+## Repuestos
 
-MarcaService: `listarActivas` carga opciones; `obtenerPorId` obtiene detalle; `registrar` crea; `actualizar` edita; `eliminar` solicita baja lógica.
+- `RepuestoService` concentra GET, POST, PUT y DELETE del API.
+- `RepuestoLista.ngOnInit` carga marcas activas y repuestos.
+- `cambiarMarca` aplica el filtro opcional de marca.
+- `filtrarStockBajo` valida el mínimo 1–100 y consulta el endpoint de stock bajo.
+- `mostrarTodos` restablece la lista general.
+- `eliminar` confirma la baja lógica; la API rechaza la operación si hay stock.
+- `RepuestoFormulario.ngOnInit` carga marcas activas y detecta si se registra o edita.
+- `cargarRepuesto` precarga datos para editar.
+- `guardar` valida los controles y elige POST o PUT.
+- `manejarError` muestra mensajes de validación, duplicidad y otras reglas de negocio.
 
-RepuestoService: `listar` carga todos o filtra por marca; `obtenerPorId` precarga edición; `registrar` envía POST; `actualizar` envía PUT; `stockBajo` consulta el umbral; `eliminar` solicita baja.
-
-## Página y formulario
-
-MarcaLista: `ngOnInit` carga la lista; `cargar` administra estados HTTP; `eliminar` confirma baja y presenta conflicto si aún hay repuestos.
-
-MarcaFormulario: `ngOnInit` identifica alta/edición y precarga los datos; `guardar` valida y selecciona POST o PUT; `manejarError` muestra errores de validación o negocio.
-
-RepuestoLista: el constructor recibe los servicios; `ngOnInit` trae marcas y repuestos; `cambiarMarca` interpreta el selector y vuelve a consultar; `cargarRepuestos` gestiona la carga y respuesta HTTP; `eliminar` confirma acción y solicita baja, luego refresca. `ChangeDetectorRef` notifica a Angular del resultado asíncrono.
-
-RepuestoFormulario: `ngOnInit` carga marcas y detecta modo edición por parámetro de ruta; `cargarRepuesto` obtiene el detalle y precarga los controles; `guardar` valida y elige POST o PUT; `manejarError` muestra errores por campo o conflicto conservando los valores.
-
-Reactive Forms define validaciones locales. `ChangeDetectorRef.markForCheck()` avisa a Angular zoneless que debe actualizar la vista al llegar una respuesta HTTP. El HTML presenta los errores y estados; CSS da estilos a cada página.
+Los modelos TypeScript representan los JSON. Las validaciones del navegador ayudan al usuario, mientras que el backend vuelve a validar todas las reglas.

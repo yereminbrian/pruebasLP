@@ -1,53 +1,58 @@
-# Guía de referencia: Marcas y Repuestos
+# Sistema de marcas y repuestos
 
-Proyecto didáctico para practicar un CRUD con Spring Boot, Java 21, Oracle/Flyway y Angular. Entidades principales: Marca y Repuesto. La relación es Marca 1:N Repuesto.
+Proyecto de práctica con Spring Boot, Java 21, Oracle/Flyway y Angular. **Marca es de solo lectura**; **Repuesto tiene CRUD completo**.
 
-## Incluye
+## Reglas
 
-- CRUD REST completo de marcas y repuestos.
-- Baja lógica, validaciones, códigos únicos y manejo uniforme de errores.
-- Filtro de repuestos por marca y endpoint de stock bajo.
-- Formularios y listados Angular para CRUD de marcas y repuestos.
-- Migración Flyway Oracle con datos iniciales.
-- Comentarios en los métodos y guías por capa que explican cada método.
+- Marca: `id`, `nombre` único y `activo`. La API solo expone consultas GET.
+- Repuesto: `id`, `marca_id`, `codigo` único de hasta 15 caracteres, `sistema`, `precio`, `stock`, `activo`.
+- `sistema`: `MOTOR`, `FRENOS`, `ELECTRICO` o `SUSPENCION`.
+- Precio `> 0`; stock entero `>= 0`; el mínimo de consulta va de 1 a 100.
+- Para registrar o editar se exige una marca activa. Solo se da de baja un repuesto con stock 0 (DELETE lógico).
+- `V1__crear_marcas_y_repuestos.sql` queda vacío intencionalmente. Llénalo con el DDL y datos de marcas activas antes de iniciar: con Hibernate en `validate`, la aplicación necesita que las tablas ya existan.
 
-## Ejecutar backend
+## Ejecutar
 
-Configura las variables de entorno de Oracle en PowerShell, usando tu usuario y clave:
+Configura credenciales Oracle en PowerShell y ejecuta el backend:
 
-    $env:ORACLE_URL = 'jdbc:oracle:thin:@//localhost:1522/FREEPDB1'
-    $env:ORACLE_USERNAME = 'TU_USUARIO'
-    $env:ORACLE_PASSWORD = 'TU_CLAVE'
-    .\mvnw.cmd spring-boot:run
+```powershell
+$env:ORACLE_URL = 'jdbc:oracle:thin:@//localhost:1522/FREEPDB1'
+$env:ORACLE_USERNAME = 'TU_USUARIO'
+$env:ORACLE_PASSWORD = 'TU_CLAVE'
+cd backend
+.\mvnw.cmd spring-boot:run
+```
 
-Flyway ejecutará `V1__crear_marcas_y_repuestos.sql`. Usa un esquema Oracle limpio destinado a esta guía. Hibernate valida el esquema; no lo crea automáticamente.
+En otra terminal inicia Angular:
 
-## Ejecutar frontend
+```powershell
+cd frontend
+npm ci
+npm start
+```
 
-En otra terminal:
-
-    npm ci
-    npm start
-
-Abre http://localhost:4200. La URL de API se cambia en `frontend/src/environments/environment.ts`.
+Interfaz: http://localhost:4200. API predeterminada: `http://localhost:8080/api/v1`.
 
 ## Endpoints
 
-Marcas: GET `/api/v1/marcas`, GET `/api/v1/marcas/{id}`, POST `/api/v1/marcas`, PUT `/api/v1/marcas/{id}`, DELETE `/api/v1/marcas/{id}`.
+- `GET /marcas` — marcas activas ordenadas por nombre (solo lectura).
+- `GET /repuestos?marcaId=1` — lista activos, filtro de marca opcional.
+- `GET /repuestos/{id}` — detalle activo.
+- `POST /repuestos` — registrar.
+- `PUT /repuestos/{id}` — editar.
+- `DELETE /repuestos/{id}` — baja lógica, solo con stock cero.
+- `GET /repuestos/stock-bajo?minimo=10` — activos con stock menor o igual al mínimo (1–100).
 
-Repuestos: GET `/api/v1/repuestos?marcaId=1`, GET `/api/v1/repuestos/{id}`, POST `/api/v1/repuestos`, PUT `/api/v1/repuestos/{id}`, DELETE `/api/v1/repuestos/{id}`, GET `/api/v1/repuestos/stock-bajo?limite=10`.
+Ejemplo de request POST/PUT:
 
-Ejemplo JSON para crear repuesto:
+```json
+{
+  "marcaId": 1,
+  "codigo": "BOS-MOT-001",
+  "sistema": "MOTOR",
+  "precio": 19.50,
+  "stock": 8
+}
+```
 
-    {
-      "codigo": "BOS-ESC-002",
-      "nombre": "Escobillas para taladro",
-      "descripcion": "Repuesto compatible de carbón",
-      "precio": 19.50,
-      "stock": 8,
-      "marcaId": 1
-    }
-
-## Orden de estudio
-
-Lee primero `backend/GUIA_METODOS.md` para seguir Controller -> Service -> Mapper/Repository. Luego lee `frontend/GUIA_METODOS.md` para seguir la ruta hasta el servicio HTTP. Prueba primero marcas con un cliente REST; después usa la UI de repuestos.
+Lee `backend/GUIA_METODOS.md` y `frontend/GUIA_METODOS.md` para comprender cada capa.

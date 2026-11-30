@@ -20,10 +20,10 @@ public class RepuestoController {
     @GetMapping public ResponseEntity<List<RepuestoResponse>> listar(@RequestParam(required = false) Long marcaId) {
         return ResponseEntity.ok(service.listar(marcaId));
     }
-    /** GET especial para repuestos con stock bajo. */
+    /** GET lista repuestos que están en el mínimo indicado; mínimo permitido: 1 a 100. */
     @GetMapping("/stock-bajo") public ResponseEntity<List<RepuestoResponse>> stockBajo(
-            @RequestParam(defaultValue = "10") Integer limite) {
-        return ResponseEntity.ok(service.stockBajo(limite));
+            @RequestParam(defaultValue = "10") Integer minimo) {
+        return ResponseEntity.ok(service.stockBajo(minimo));
     }
     /** GET por ID responde el repuesto activo o 404. */
     @GetMapping("/{id}") public ResponseEntity<RepuestoResponse> buscar(@PathVariable Long id) {
@@ -38,7 +38,7 @@ public class RepuestoController {
             @PathVariable Long id, @Valid @RequestBody RepuestoRequest request) {
         return ResponseEntity.ok(service.actualizar(id, request));
     }
-    /** DELETE realiza baja lógica y responde 204 sin cuerpo. */
+    /** DELETE da de baja lógicamente solo cuando el stock es cero; si no, responde 409. */
     @DeleteMapping("/{id}") public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         service.darDeBaja(id); return ResponseEntity.noContent().build();
     }

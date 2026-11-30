@@ -22,8 +22,8 @@ export class RepuestoService {
   registrar(request: RepuestoRequest): Observable<Repuesto> { return this.http.post<Repuesto>(this.url, request); }
   /** Actualiza un repuesto mediante PUT. */
   actualizar(id: number, request: RepuestoRequest): Observable<Repuesto> { return this.http.put<Repuesto>(`${this.url}/${id}`, request); }
-  /** Pide al backend los repuestos cuyo stock es menor al límite. */
-  stockBajo(limite = 10): Observable<Repuesto[]> { return this.http.get<Repuesto[]>(`${this.url}/stock-bajo`, { params: { limite } }); }
+  /** Consulta repuestos cuyo stock está en el mínimo o por debajo. */
+  stockBajo(minimo = 10): Observable<Repuesto[]> { return this.http.get<Repuesto[]>(`${this.url}/stock-bajo`, { params: { minimo } }); }
   /** Solicita la baja lógica del repuesto mediante DELETE. */
   eliminar(id: number): Observable<void> { return this.http.delete<void>(`${this.url}/${id}`); }
 }

@@ -26,8 +26,8 @@ public class RepuestoService {
     @Transactional(readOnly = true)
     public List<RepuestoResponse> listar(Long marcaId) {
         List<Repuesto> encontrados = marcaId == null
-                ? repository.findAllByActivoTrueOrderByNombreAsc()
-                : repository.findAllByActivoTrueAndMarca_IdOrderByNombreAsc(marcaId);
+                ? repository.findAllByActivoTrueOrderByCodigoAsc()
+                : repository.findAllByActivoTrueAndMarca_IdOrderByCodigoAsc(marcaId);
         return encontrados.stream().map(mapper::toResponse).toList();
     }
     /** Busca un repuesto por ID o responde 404. */
@@ -36,7 +36,7 @@ public class RepuestoService {
     /** Valida unicidad y marca, guarda el repuesto y devuelve su respuesta. */
     @Transactional
     public RepuestoResponse registrar(RepuestoRequest request) {
-        if (repository.existsByCodigo(request.codigo().trim())) {
+        if (repository.existsByCodigoIgnoreCase(normalizarCodigo(request.codigo()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe el código " + request.codigo());
         }
         Marca marca = findActiveBrand(request.marcaId());
@@ -46,7 +46,7 @@ public class RepuestoService {
     @Transactional
     public RepuestoResponse actualizar(Long id, RepuestoRequest request) {
         Repuesto repuesto = findActive(id);
-        if (repository.existsByCodigoAndIdNot(request.codigo().trim(), id)) {
+        if (repository.existsByCodigoIgnoreCaseAndIdNot(normalizarCodigo(request.codigo()), id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El código ya pertenece a otro repuesto");
         }
         mapper.updateEntity(request, repuesto, findActiveBrand(request.marcaId()));
@@ -63,11 +63,11 @@ public class RepuestoService {
     }
     /** Lista repuestos activos con existencias positivas debajo del límite. */
     @Transactional(readOnly = true)
-    public List<RepuestoResponse> stockBajo(Integer limite) {
-        if (limite == null || limite < 1 || limite > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El límite debe estar entre 1 y 100");
+    public List<RepuestoResponse> stockBajo(Integer minimo) {
+        if (minimo == null || minimo < 1 || minimo > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El stock mínimo debe estar entre 1 y 100");
         }
-        return repository.findStockBajo(limite).stream().map(mapper::toResponse).toList();
+        return repository.findStockBajo(minimo).stream().map(mapper::toResponse).toList();
     }
     /** Recupera repuesto activo o produce 404. */
     private Repuesto findActive(Long id) {
@@ -76,7 +76,11 @@ public class RepuestoService {
     }
     /** Recupera una marca válida para asociarla al repuesto. */
     private Marca findActiveBrand(Long id) {
-        return marcaRepository.findById(id).filter(Marca::isActivo)
+        Marca marca = marcaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Marca no encontrada: " + id));
+        if (!marca.isActivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se aceptan marcas activas");
+        return marca;
     }
+    /** Normaliza códigos para que mayúsculas/minúsculas no creen duplicados. */
+    private String normalizarCodigo(String codigo) { return codigo.trim().toUpperCase(); }
 }

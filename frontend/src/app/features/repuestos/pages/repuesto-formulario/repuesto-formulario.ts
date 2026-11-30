@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Marca } from '../../../../core/models/marca.model';
-import { RepuestoRequest } from '../../../../core/models/repuesto.model';
+import { RepuestoRequest, SistemaRepuesto } from '../../../../core/models/repuesto.model';
 import { ApiError } from '../../../../core/models/api-error.model';
 import { MarcaService } from '../../../../core/service/marca.service';
 import { RepuestoService } from '../../../../core/service/repuesto.service';
@@ -11,14 +11,14 @@ import { RepuestoService } from '../../../../core/service/repuesto.service';
 /** Formulario reactivo reutilizado para registrar y editar repuestos. */
 @Component({ selector: 'app-repuesto-formulario', imports: [ReactiveFormsModule, RouterLink], templateUrl: './repuesto-formulario.html', styleUrl: './repuesto-formulario.css' })
 export class RepuestoFormulario implements OnInit {
+  readonly sistemas: SistemaRepuesto[] = ['MOTOR', 'FRENOS', 'ELECTRICO', 'SUSPENCION'];
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   readonly formulario = this.fb.group({
-    codigo: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(20)]),
-    nombre: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]),
-    descripcion: this.fb.nonNullable.control('', [Validators.maxLength(250)]),
+    codigo: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(15)]),
+    sistema: this.fb.nonNullable.control<SistemaRepuesto>('MOTOR', [Validators.required]),
     precio: this.fb.nonNullable.control(0, [Validators.required, Validators.min(0.01)]),
-    stock: this.fb.nonNullable.control(0, [Validators.required, Validators.min(0)]),
+    stock: this.fb.nonNullable.control(0, [Validators.required, Validators.min(0), Validators.pattern(/^[0-9]+$/)]),
     marcaId: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
   });
   marcas: Marca[] = [];
@@ -44,7 +44,7 @@ export class RepuestoFormulario implements OnInit {
   private cargarRepuesto(id: number): void {
     this.cargando = true;
     this.repuestoService.obtenerPorId(id).subscribe({
-      next: r => { this.formulario.patchValue({ codigo:r.codigo, nombre:r.nombre, descripcion:r.descripcion ?? '', precio:r.precio, stock:r.stock, marcaId:r.marcaId }); this.cargando = false; this.cdr.markForCheck(); },
+      next: r => { this.formulario.patchValue({ codigo:r.codigo, sistema:r.sistema, precio:r.precio, stock:r.stock, marcaId:r.marcaId }); this.cargando = false; this.cdr.markForCheck(); },
       error: () => { this.mensajeError = 'No se pudo cargar el repuesto.'; this.cargando = false; this.cdr.markForCheck(); },
     });
   }

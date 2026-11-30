@@ -1,27 +1,30 @@
-# Backend: qué hace cada capa y método
+# Guía de métodos del backend
 
-## Marca
+## Marca (consulta únicamente)
 
-Marca representa el fabricante. Repuesto tiene `@ManyToOne` hacia Marca, así que muchas piezas pueden ser de la misma marca.
+- `MarcaController.listar`: GET de marcas activas.
+- `MarcaService.listarActivas`: consulta ordenada y convierte cada entidad a respuesta.
+- `MarcaRepository.findAllByActivoTrueOrderByNombreAsc`: consulta generada por Spring Data.
+- `MarcaMapper.toResponse`: evita exponer directamente la entidad JPA.
 
-MarcaController: `listar` devuelve marcas activas (GET); `buscar` devuelve una marca por ID; `crear` valida el request y responde 201; `actualizar` edita; `eliminar` delega baja lógica y responde 204.
+No existen POST, PUT ni DELETE para marcas.
 
-MarcaService: `listarActivas` obtiene orden alfabético y convierte a DTO; `buscarPorId` llama al método privado `findActive`; `registrar` detecta nombres repetidos antes de persistir; `actualizar` excluye el ID actual al verificar nombre único; `darDeBaja` impide desactivar si hay repuestos activos asociados; `findActive` centraliza búsqueda y 404.
+## Repuesto (CRUD)
 
-MarcaMapper: `toResponse` prepara JSON; `toEntity` crea una marca activa desde el request; `updateEntity` cambia solo los campos editables.
+- `RepuestoController.listar`, `buscar`, `crear`, `actualizar`, `eliminar`: endpoints HTTP para catálogo, detalle, alta, edición y baja lógica.
+- `RepuestoController.stockBajo`: consulta de existencias con mínimo entre 1 y 100.
+- `RepuestoService.registrar` y `actualizar`: comprueban que el código sea único y que la marca exista y esté activa.
+- `RepuestoService.darDeBaja`: desactiva solo si el stock es cero; si es mayor, devuelve 409.
+- `RepuestoService.stockBajo`: valida el límite y delega la búsqueda.
+- `RepuestoService.findActive` y `findActiveBrand`: centralizan las búsquedas y errores 404/409.
+- `RepuestoService.normalizarCodigo`: recorta espacios y convierte el código a mayúsculas antes de validar unicidad.
+- `RepuestoMapper`: convierte entre JSON y entidades sin enviar relaciones JPA como objetos anidados.
+- `RepuestoRepository`: contiene consultas derivadas y JPQL para lista, filtro por marca, duplicidad y stock bajo.
 
-MarcaRepository: Spring Data genera consultas desde nombres. `findAllByActivoTrueOrderByNombreAsc` lista activas; `existsByNombreIgnoreCase` comprueba nombre duplicado; `existsByNombreIgnoreCaseAndIdNot` permite editar sin detectar como duplicado el registro mismo.
+## Validación y errores
 
-## Repuesto
+`RepuestoRequest` aplica validaciones Bean Validation: código requerido y máximo 15 caracteres; sistema en la lista permitida; precio mayor que cero; stock no negativo; marca obligatoria. `GlobalExceptionHandler` uniformiza errores de validación y negocio. `CorsConfig` permite que Angular local acceda al API.
 
-RepuestoController: `listar` acepta filtro opcional `marcaId`; `stockBajo` llama la consulta especializada; `buscar` trae un ID; `crear` responde 201; `actualizar` reemplaza campos editables; `eliminar` solicita baja lógica y responde 204.
+## Base de datos
 
-RepuestoService: `listar` elige consulta filtrada o general; `buscarPorId` recupera el activo; `registrar` verifica código único y marca activa; `actualizar` excluye el mismo ID en control de código y cambia la relación Marca; `darDeBaja` solo permite baja cuando stock llega a cero; `stockBajo` valida rango 1..100 y obtiene stock positivo menor al límite; `findActive` centraliza el 404 del repuesto; `findActiveBrand` valida la marca antes de relacionarla.
-
-RepuestoMapper: `toResponse` devuelve campos simples e incluye `marcaId` y `marcaNombre`; `toEntity` crea el registro activo; `updateEntity` actualiza los campos y asociación; `copyFields` evita duplicar asignaciones.
-
-RepuestoRepository: `findAllByActivoTrueOrderByNombreAsc` lista activos; `findAllByActivoTrueAndMarca_IdOrderByNombreAsc` filtra; `existsByCodigo` y `existsByCodigoAndIdNot` comprueban unicidad; `existsByActivoTrueAndMarca_Id` protege la baja de marca; `findStockBajo` aplica JPQL al inventario.
-
-## Apoyo
-
-Los DTO declaran contrato JSON y validaciones Jakarta. Las entidades representan tablas y Lombok genera getters/setters/constructor JPA. `GlobalExceptionHandler.manejarNegocio` convierte errores de negocio; `manejarValidacion` detalla fallos por campo; `manejarInterno` responde 500 sin exponer detalles internos. `CorsConfig.addCorsMappings` permite al Angular local llamar a la API. La migración V1 crea tablas, restricciones y ejemplos iniciales.
+La migración Flyway V1 está deliberadamente vacía para que el estudiante escriba el DDL. Debe crear `MARCAS` y `REPUESTOS`, restricciones de unicidad y checks de precio/stock/activo, y una FK desde `REPUESTOS.MARCA_ID`. Después Hibernate valida el esquema con `ddl-auto: validate`.
