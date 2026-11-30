@@ -1,0 +1,24 @@
+# Node / Angular
+**/node_modules/
+**/dist/
+**/.angular/
+npm-debug.log*
+
+# Maven / Java
+**/target/
+*.class
+*.jar
+*.war
+
+# IDEs and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+application-local.yaml
+application-local.yml

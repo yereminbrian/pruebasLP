@@ -1,0 +1,16 @@
+<main class="pagina">
+  <div class="titulo"><div><h1>Repuestos</h1><p>Inventario por marca</p></div><a class="boton" routerLink="/repuestos/nuevo">Registrar repuesto</a></div>
+  <label class="filtro">Filtrar por marca
+    <select (change)="cambiarMarca($event)"><option value="">Todas las marcas</option>
+      @for (marca of marcas; track marca.id) { <option [value]="marca.id">{{ marca.nombre }}</option> }
+    </select>
+  </label>
+  @if (mensajeError) { <p class="error">{{ mensajeError }}</p> }
+  @if (cargando) { <p>Cargando repuestos...</p> }
+  @else if (repuestos.length === 0) { <p>No hay repuestos para mostrar.</p> }
+  @else { <div class="tabla"><table><thead><tr><th>Código</th><th>Repuesto</th><th>Marca</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+    <tbody>@for (r of repuestos; track r.id) { <tr [class.stock-bajo]="r.stock < 10">
+      <td>{{ r.codigo }}</td><td>{{ r.nombre }}</td><td>{{ r.marcaNombre }}</td><td>{{ r.precio | number:'1.2-2' }}</td><td>{{ r.stock }}</td>
+      <td class="acciones"><a [routerLink]="['/repuestos', r.id, 'editar']">Editar</a><button type="button" class="peligro" (click)="eliminar(r)">Dar de baja</button></td>
+    </tr> }</tbody></table></div> }
+</main>

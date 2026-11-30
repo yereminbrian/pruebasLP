@@ -1,0 +1,5 @@
+.encabezado { display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; background:#173f35; }
+.encabezado a { color:white; text-decoration:none; }
+.marca { font-size:1.2rem; font-weight:700; }
+nav { display:flex; gap:1rem; }
+.activo { text-decoration:underline !important; text-underline-offset:5px; }

@@ -1,0 +1,16 @@
+<main class="pagina">
+  <a routerLink="/marcas">← Volver a marcas</a>
+  <h1>{{ editando ? 'Editar marca' : 'Registrar marca' }}</h1>
+  @if (mensajeError) { <p class="mensaje-error" role="alert">{{ mensajeError }}</p> }
+  @if (cargando) { <p>Cargando marca...</p> } @else {
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <label for="nombre">Nombre</label><input id="nombre" formControlName="nombre">
+      @if (erroresCampos['nombre']) { <small class="error">{{ erroresCampos['nombre'] }}</small> }
+      @else if (formulario.controls.nombre.touched && formulario.controls.nombre.hasError('required')) { <small class="error">El nombre es obligatorio.</small> }
+      <label for="paisOrigen">País de origen</label><input id="paisOrigen" formControlName="paisOrigen">
+      @if (erroresCampos['paisOrigen']) { <small class="error">{{ erroresCampos['paisOrigen'] }}</small> }
+      <div class="acciones"><a class="secundario" routerLink="/marcas">Cancelar</a>
+        <button type="submit" [disabled]="formulario.invalid || guardando || cargando">{{ guardando ? 'Guardando...' : editando ? 'Guardar cambios' : 'Registrar' }}</button></div>
+    </form>
+  }
+</main>

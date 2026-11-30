@@ -1,0 +1,11 @@
+<main class="pagina">
+  <div class="titulo"><div><h1>Marcas</h1><p>Fabricantes de repuestos</p></div><a class="boton" routerLink="/marcas/nueva">Registrar marca</a></div>
+  @if (mensajeError) { <p class="error">{{ mensajeError }}</p> }
+  @if (cargando) { <p>Cargando marcas...</p> }
+  @else if (marcas.length === 0) { <p>No hay marcas activas.</p> }
+  @else { <div class="tabla"><table><thead><tr><th>Nombre</th><th>País de origen</th><th>Acciones</th></tr></thead><tbody>
+    @for (marca of marcas; track marca.id) { <tr><td>{{ marca.nombre }}</td><td>{{ marca.paisOrigen || '—' }}</td><td class="acciones">
+      <a [routerLink]="['/marcas', marca.id, 'editar']">Editar</a><button class="peligro" (click)="eliminar(marca)">Desactivar</button>
+    </td></tr> }
+  </tbody></table></div> }
+</main>

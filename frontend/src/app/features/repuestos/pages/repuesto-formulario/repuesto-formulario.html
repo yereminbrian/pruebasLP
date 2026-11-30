@@ -1,0 +1,30 @@
+<main class="pagina">
+  <a routerLink="/repuestos">← Volver a repuestos</a>
+  <h1>{{ editando ? 'Editar repuesto' : 'Registrar repuesto' }}</h1>
+  @if (mensajeError) { <p class="mensaje-error" role="alert">{{ mensajeError }}</p> }
+  @if (cargando) { <p>Cargando repuesto...</p> } @else {
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <label for="codigo">Código</label><input id="codigo" formControlName="codigo">
+      @if (erroresCampos['codigo']) { <small class="error">{{ erroresCampos['codigo'] }}</small> }
+      @else if (formulario.controls.codigo.touched && formulario.controls.codigo.hasError('required')) { <small class="error">El código es obligatorio.</small> }
+      <label for="nombre">Nombre</label><input id="nombre" formControlName="nombre">
+      @if (erroresCampos['nombre']) { <small class="error">{{ erroresCampos['nombre'] }}</small> }
+      @else if (formulario.controls.nombre.touched && formulario.controls.nombre.hasError('required')) { <small class="error">El nombre es obligatorio.</small> }
+      @else if (formulario.controls.nombre.touched && formulario.controls.nombre.hasError('minlength')) { <small class="error">Escribe al menos 3 caracteres.</small> }
+      <label for="descripcion">Descripción</label><textarea id="descripcion" formControlName="descripcion"></textarea>
+      @if (erroresCampos['descripcion']) { <small class="error">{{ erroresCampos['descripcion'] }}</small> }
+      <label for="precio">Precio</label><input id="precio" type="number" min="0.01" step="0.01" formControlName="precio">
+      @if (erroresCampos['precio']) { <small class="error">{{ erroresCampos['precio'] }}</small> }
+      @else if (formulario.controls.precio.touched && formulario.controls.precio.hasError('min')) { <small class="error">El precio debe ser mayor que cero.</small> }
+      <label for="stock">Stock</label><input id="stock" type="number" min="0" step="1" formControlName="stock">
+      @if (erroresCampos['stock']) { <small class="error">{{ erroresCampos['stock'] }}</small> }
+      <label for="marcaId">Marca</label><select id="marcaId" formControlName="marcaId">
+        <option [ngValue]="0" disabled>Selecciona una marca</option>
+        @for (marca of marcas; track marca.id) { <option [ngValue]="marca.id">{{ marca.nombre }}</option> }
+      </select>
+      @if (erroresCampos['marcaId']) { <small class="error">{{ erroresCampos['marcaId'] }}</small> }
+      <div class="acciones"><a class="secundario" routerLink="/repuestos">Cancelar</a>
+        <button type="submit" [disabled]="formulario.invalid || guardando || cargando">{{ guardando ? 'Guardando...' : editando ? 'Guardar cambios' : 'Registrar' }}</button></div>
+    </form>
+  }
+</main>
